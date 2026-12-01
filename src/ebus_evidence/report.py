@@ -4,6 +4,7 @@ from collections import Counter
 from copy import deepcopy
 from typing import Any, Iterable
 
+from ebus_evidence.correlation import SelectorActorObserver
 from ebus_evidence.decoders import DecodeError, decode_value
 from ebus_evidence.matching import frame_matches
 from ebus_evidence.models import Frame
@@ -57,8 +58,11 @@ def analyze_frames(
     states = {check["id"]: _new_state(check) for check in checks}
 
     total_frames = 0
+    observer = SelectorActorObserver() if profile['name'] == 'hw5103-open-evidence' and profile.get('version') == 3 else None
     for frame in frames:
         total_frames += 1
+        if observer is not None:
+            observer.observe(frame)
         for check in checks:
             if not frame_matches(frame, check["match"]):
                 continue
@@ -153,6 +157,7 @@ def analyze_frames(
         "timestamp_display_timezone": display_timezone,
         "total_frames": total_frames,
         "checks": result_checks,
+        **({"selector_actor_prior_25s": dict(observer.counts)} if observer is not None else {}),
     }
 
 
