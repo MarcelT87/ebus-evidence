@@ -33,7 +33,7 @@ def test_prior_comparison_and_window():
         selector(0), frame(1), selector(2), selector(3, "030f0001"),
         selector(26), selector(27), selector(28, "030f0301"),
     ])
-    assert counts == {"matched": 2, "different": 1, "missing": 2, "unsupported": 1}
+    assert counts == {"pairs": {"14000201": 2, "14000001": 1}, "missing": 3, "unsupported": 0, "overflow": 0}
 
 
 def test_reset_and_active_actor_not_reference():
@@ -43,7 +43,7 @@ def test_reset_and_active_actor_not_reference():
     observer.observe(frame(1, active=True))
     observer.observe(selector(2))
     assert observer.counts["missing"] == 1
-    assert observer.counts["matched"] == 0
+    assert observer.counts["pairs"] == {}
 
 
 def test_persistence_restart_and_shared_state(tmp_path):
@@ -60,9 +60,9 @@ def test_persistence_restart_and_shared_state(tmp_path):
     store.observe_frame({"raw": f.timestamp, "utc": None, "display": None}, initiated_by_ebusd=False, save=False)
     store.observe_correlation(SelectorActorObserver(), f)
     shared = shared_state(store.state)
-    assert shared[CORRELATION_KEY] == {"matched": 1, "different": 0, "missing": 1, "unsupported": 0}
+    assert shared[CORRELATION_KEY] == {"pairs": {"14000201": 1}, "missing": 1, "unsupported": 0, "overflow": 0}
     validate_correlation(shared)
-    shared[CORRELATION_KEY]["matched"] = 100
+    shared[CORRELATION_KEY]["pairs"]["14000201"] = 100
     with pytest.raises(ValueError, match="exceeds"):
         validate_correlation(shared)
 
