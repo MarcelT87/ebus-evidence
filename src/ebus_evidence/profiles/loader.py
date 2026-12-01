@@ -61,6 +61,11 @@ def validate_profile_data(data: Any) -> dict[str, Any]:
         seen.add(check_id)
         if not isinstance(check.get("match"), dict):
             raise ProfileError(f"check {check_id} requires a match mapping")
+        for key in ("request_length", "response_length"):
+            if key in check["match"]:
+                length = check["match"][key]
+                if type(length) is not int or length < 0:
+                    raise ProfileError(f"check {check_id} match {key} must be a non-negative integer")
         value = check.get("value")
         if value is not None and not isinstance(value, dict):
             raise ProfileError(f"check {check_id} value must be a mapping")
