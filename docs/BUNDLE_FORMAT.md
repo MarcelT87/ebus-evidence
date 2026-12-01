@@ -701,15 +701,18 @@ with context capture for that check. Other checks retain their original response
 behavior.
 
 V3 shared state may additionally contain `selector_actor_prior_25s`, a mapping
-of four non-negative integer counts: `matched`, `different`, `missing`, and
-`unsupported`. This is a descriptive comparison of the B512 /030f selector
-against the strictly preceding eligible passive B523 /0f05 sample within 25
-seconds. It is not stable two-sided bracketing or a physical actuator label.
-The sum may not exceed the passive-frame count. No pairing timestamps or actor
-references are exported. Counts are persisted with the current observation
-epoch; transient references are discarded on restart, parse failure, file
-boundaries and mixed rotation batches. This deliberately sacrifices coverage
-where continuity is uncertain. An absent aggregate means unavailable, not zero.
+with `pairs` (up to 1024 eight-character lowercase hex keys with positive
+event counts) and non-negative integer counters `missing`, `unsupported`
+and `overflow`. Each key concatenates B523 request bytes at zero-based
+offsets 5 and 7 with B512 /030f request bytes at offsets 2 and 3. Pairing
+uses the strictly preceding eligible passive B523 /0f05 sample within 25
+seconds. No expected mapping or semantic inference is performed. The sum of
+pair counts and other counters may not exceed passive frames. No pairing
+timestamps or transient references are exported. Counts are persisted with
+the current observation epoch; references are discarded on restart, parse
+failure, file boundaries and mixed rotation batches. This deliberately
+sacrifices coverage where continuity is uncertain. An absent aggregate means
+unavailable, not zero.
 Static analyze reports operate on the supplied parsed frame stream; unlike the
 collector/import path, they cannot infer omitted parser errors or file gaps.
 
