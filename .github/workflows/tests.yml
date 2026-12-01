@@ -103,12 +103,17 @@ jobs:
 
           profile = load_profile("hw5103-open-evidence")
           assert profile["name"] == "hw5103-open-evidence"
-          assert profile["version"] == 2
+          assert profile["version"] == 3
           assert {check["id"] for check in profile["checks"]} == {
               "hmu_a80e_nonzero",
               "hmu_ba08_variants",
               "vwzio_3538_variants",
               "vwzio_b512_states",
+              "vwzio_b512_0613_byte3",
+              "vwzio_b512_0613_byte4",
+              "vwzio_b512_0613_byte5",
+              "vwzio_b512_0613_request",
+              "vwzio_b512_0613_u16le_4",
           }
           PY
 
