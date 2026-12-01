@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ebus_evidence.correlation import CORRELATION_KEY, OUTCOMES, correlation_enabled, validate_correlation
 from ebus_evidence.structure import StructureLimitError, validate_structure_limits
 
 
@@ -106,6 +107,7 @@ def new_state(profile: dict[str, Any]) -> dict[str, Any]:
         "updated_at": now,
         "total_events": 0,
         "observation": _new_observation(),
+        **({CORRELATION_KEY: dict.fromkeys(OUTCOMES, 0)} if correlation_enabled(profile) else {}),
         "epochs": [],
         "checkpoint": None,
         "continuity": {
@@ -201,8 +203,16 @@ def _validate_epochs(
         ):
             raise StateError(f"{label} total_events must be a non-negative integer")
         _validate_observation(epoch.get("observation"), label=f"{label} observation")
+        _validate_correlation(epoch)
         if not isinstance(epoch.get("checks"), dict):
             raise StateError(f"{label} checks must be a mapping")
+
+
+def _validate_correlation(state: dict[str, Any]) -> None:
+    try:
+        validate_correlation(state)
+    except ValueError as exc:
+        raise StateError(str(exc)) from exc
 
 
 def _validate_state_shape(state: dict[str, Any]) -> None:
@@ -233,6 +243,7 @@ def _validate_state_shape(state: dict[str, Any]) -> None:
         raise StateError("state total_events must be a non-negative integer")
 
     _validate_observation(state.get("observation"), label="state observation")
+    _validate_correlation(state)
     _validate_epochs(
         state.get("epochs"),
         profile_name=state["profile"],
@@ -311,6 +322,7 @@ def _archive_active_epoch(state: dict[str, Any], *, ended_at: str) -> dict[str, 
         "ended_at": ended_at,
         "total_events": int(state.get("total_events", 0)),
         "observation": deepcopy(state["observation"]),
+        **({CORRELATION_KEY: deepcopy(state[CORRELATION_KEY])} if CORRELATION_KEY in state else {}),
         "checks": deepcopy(state["checks"]),
     }
 
@@ -559,6 +571,16 @@ class EvidenceStateStore:
         )
         if save:
             self.save()
+
+    def observe_correlation(self, observer, frame) -> None:
+        # Only the increment is persisted, never the transient actor reference.
+        if not correlation_enabled(self.profile):
+            return
+        before = dict(observer.counts)
+        observer.observe(frame)
+        counts = self.state.setdefault(CORRELATION_KEY, dict.fromkeys(OUTCOMES, 0))
+        for key in OUTCOMES:
+            counts[key] += observer.counts[key] - before[key]
 
     def observe_non_frame(self, *, save: bool = True) -> None:
         update_observation_non_frame(self.state)
