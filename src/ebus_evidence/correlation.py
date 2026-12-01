@@ -5,13 +5,42 @@ from collections import Counter
 from ebus_evidence.models import Frame
 
 
+CORRELATION_KEY = "selector_actor_prior_25s"
+OUTCOMES = ("matched", "different", "missing", "unsupported")
+
+
+def correlation_enabled(profile):
+    return profile.get("name") == "hw5103-open-evidence" and profile.get("version") == 3
+
+
+def validate_correlation(container):
+    """Validate the optional aggregate against its passive observation count."""
+    if CORRELATION_KEY not in container:
+        return
+    counts = container[CORRELATION_KEY]
+    if container.get("profile") != "hw5103-open-evidence" or container.get("profile_version") != 3:
+        raise ValueError("correlation aggregate has incompatible profile")
+    if not isinstance(counts, dict) or set(counts) != set(OUTCOMES):
+        raise ValueError("invalid correlation outcomes")
+    if any(type(n) is not int or n < 0 for n in counts.values()):
+        raise ValueError("correlation counts must be non-negative integers")
+    observation = container.get("observation")
+    if not isinstance(observation, dict) or type(observation.get("passive_frames")) is not int:
+        raise ValueError("correlation requires passive observation count")
+    if sum(counts.values()) > observation["passive_frames"]:
+        raise ValueError("correlation count exceeds passive observation count")
+
+
 class SelectorActorObserver:
     """Bounded prior-sample comparison of transport-validated frames."""
 
     def __init__(self):
-        self.counts = Counter({"matched": 0, "different": 0, "missing": 0, "unsupported": 0})
+        self.counts = Counter(dict.fromkeys(OUTCOMES, 0))
         self.previous = None
         self.actor = None
+
+    def reset(self):
+        self.previous = self.actor = None
 
     def observe(self, frame: Frame):
         try:
