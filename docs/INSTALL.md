@@ -185,13 +185,13 @@ implicitly following the current branch head:
 mkdir ebus-evidence-run
 cd ebus-evidence-run
 
-uvx --from 'git+https://github.com/MarcelT87/ebus-evidence.git@v0.1.0rc2' \
+uvx --from 'git+https://github.com/MarcelT87/ebus-evidence.git@v0.1.0rc3' \
   ebus-evidence doctor --raw /path/to/ebusd.raw --profile hw5103-open-evidence
 
-uvx --from 'git+https://github.com/MarcelT87/ebus-evidence.git@v0.1.0rc2' \
+uvx --from 'git+https://github.com/MarcelT87/ebus-evidence.git@v0.1.0rc3' \
   ebus-evidence import --raw /path/to/ebusd.raw --profile hw5103-open-evidence
 
-uvx --from 'git+https://github.com/MarcelT87/ebus-evidence.git@v0.1.0rc2' \
+uvx --from 'git+https://github.com/MarcelT87/ebus-evidence.git@v0.1.0rc3' \
   ebus-evidence export
 ```
 
