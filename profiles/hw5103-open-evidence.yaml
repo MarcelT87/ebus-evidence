@@ -1,5 +1,5 @@
 name: hw5103-open-evidence
-version: 2
+version: 3
 description: Vaillant-family passive discriminator set for current HW5103/HMU/VWZIO research paths.
 
 checks:
@@ -56,3 +56,39 @@ checks:
       from: request
       type: u8
       offset: 6
+
+  - id: vwzio_b512_0613_byte3
+    description: VWZIO B512 /0613 raw request byte 3 (unscaled)
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+    value:
+      from: request
+      type: u8
+      offset: 3
+
+  - id: vwzio_b512_0613_byte4
+    description: VWZIO B512 /0613 raw request byte 4
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+    value:
+      from: request
+      type: u8
+      offset: 4
+
+  - id: vwzio_b512_0613_byte5
+    description: VWZIO B512 /0613 raw request byte 5
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+    value:
+      from: request
+      type: u8
+      offset: 5
