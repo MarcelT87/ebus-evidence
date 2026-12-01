@@ -14,7 +14,7 @@ def validate_variants(container):
     checks = container.get("checks")
     if not isinstance(checks, dict):
         raise ValueError("invalid checks mapping")
-    for check_id, check in checks.items()
+    for check_id, check in checks.items():
         if not isinstance(check, dict):
             raise ValueError(f"{check_id}: invalid check")
         overflow = check.get("variant_overflow")
