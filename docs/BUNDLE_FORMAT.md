@@ -713,7 +713,17 @@ where continuity is uncertain. An absent aggregate means unavailable, not zero.
 Static analyze reports operate on the supplied parsed frame stream; unlike the
 collector/import path, they cannot infer omitted parser errors or file gaps.
 
-The raw request distributions and remaining response distributions are not
-bounded by the B516 header policy. Public upload size limits still apply;
-long-duration cardinality and independent installation validation remain
-release gates. No new archive member is required.
+All v3 checks retain at most 1024 distinct keys separately in each response
+and decoded-value distribution. Existing retained keys continue accumulating
+counts; unseen keys after capacity increment the corresponding
+`variant_overflow.responses` or `variant_overflow.values` event counter.
+These are omitted event counts, not counts of distinct unseen keys. Counts
+of retained responses plus response overflow must equal matches; retained
+decoded values plus value overflow must equal decoded events. The first
+observed keys are retained, not a statistically representative sample.
+Consumers must treat nonzero relevant overflow as incomplete coverage and
+must not infer identical or disjoint complete observed sets from it.
+V2 remains unchanged. Static analyze reports retain at most 1024 response
+keys for v3 and continue to use their separate 256 distinct-value display
+limit. Public upload size limits, context limits and real long-duration
+validation still apply. No new archive member is required.
