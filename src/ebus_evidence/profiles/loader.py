@@ -66,6 +66,12 @@ def validate_profile_data(data: Any) -> dict[str, Any]:
                 length = check["match"][key]
                 if type(length) is not int or length < 0:
                     raise ProfileError(f"check {check_id} match {key} must be a non-negative integer")
+        if "response_summary_bytes" in check:
+            count = check["response_summary_bytes"]
+            if type(count) is not int or count < 1:
+                raise ProfileError(f"check {check_id} response_summary_bytes must be a positive integer")
+            if "context" in check:
+                raise ProfileError(f"check {check_id} cannot combine response summaries with context capture")
         value = check.get("value")
         if value is not None and not isinstance(value, dict):
             raise ProfileError(f"check {check_id} value must be a mapping")
