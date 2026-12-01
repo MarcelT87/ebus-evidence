@@ -121,6 +121,8 @@ jobs:
               "ctl_b523_rx",
               "hmu_b510_request",
               "vwzio_b510_request",
+              "hmu_b516_statistics",
+              "vwzio_b516_statistics",
           }
           PY
 
