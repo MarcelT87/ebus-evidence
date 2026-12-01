@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from ebus_evidence.correlation import CORRELATION_KEY, OUTCOMES, correlation_enabled, validate_correlation
+from ebus_evidence.correlation import CORRELATION_KEY, correlation_enabled, new_correlation, validate_correlation
 from ebus_evidence.variants import VARIANT_LIMIT, bounded_profile, validate_variants
 from ebus_evidence.structure import StructureLimitError, validate_structure_limits
 
@@ -108,7 +108,7 @@ def new_state(profile: dict[str, Any]) -> dict[str, Any]:
         "updated_at": now,
         "total_events": 0,
         "observation": _new_observation(),
-        **({CORRELATION_KEY: dict.fromkeys(OUTCOMES, 0)} if correlation_enabled(profile) else {}),
+        **({CORRELATION_KEY: new_correlation()} if correlation_enabled(profile) else {}),
         "epochs": [],
         "checkpoint": None,
         "continuity": {
@@ -583,11 +583,8 @@ class EvidenceStateStore:
         # Only the increment is persisted, never the transient actor reference.
         if not correlation_enabled(self.profile):
             return
-        before = dict(observer.counts)
-        observer.observe(frame)
-        counts = self.state.setdefault(CORRELATION_KEY, dict.fromkeys(OUTCOMES, 0))
-        for key in OUTCOMES:
-            counts[key] += observer.counts[key] - before[key]
+        counts = self.state.setdefault(CORRELATION_KEY, new_correlation())
+        observer.observe(frame, aggregate=counts)
 
     def observe_non_frame(self, *, save: bool = True) -> None:
         update_observation_non_frame(self.state)
