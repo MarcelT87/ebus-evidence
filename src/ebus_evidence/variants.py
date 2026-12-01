@@ -11,7 +11,10 @@ def bounded_profile(container):
 def validate_variants(container):
     if not bounded_profile(container):
         return
-    for check_id, check in container["checks"].items():
+    checks = container.get("checks")
+    if not isinstance(checks, dict):
+        raise ValueError("invalid checks mapping")
+    for check_id, check in checks.items()
         if not isinstance(check, dict):
             raise ValueError(f"{check_id}: invalid check")
         overflow = check.get("variant_overflow")
