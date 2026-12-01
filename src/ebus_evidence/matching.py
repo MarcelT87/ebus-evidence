@@ -30,4 +30,10 @@ def frame_matches(frame: Frame, rule: dict[str, Any]) -> bool:
     if "response_prefix" in rule and not response.startswith(_norm(rule["response_prefix"])):
         return False
 
+    for field, raw in (("request_length", request), ("response_length", response)):
+        if field in rule:
+            length = rule[field]
+            if type(length) is not int or length < 0 or len(raw) != 2 * length:
+                return False
+
     return True
