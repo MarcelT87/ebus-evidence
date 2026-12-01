@@ -92,3 +92,27 @@ checks:
       from: request
       type: u8
       offset: 5
+
+  - id: vwzio_b512_0613_request
+    description: VWZIO B512 /0613 complete observed request variants
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+    value:
+      from: request
+      type: hex
+      offset: 0
+
+  - id: vwzio_b512_0613_u16le_4
+    description: VWZIO B512 /0613 unscaled little-endian word at offset 4
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+    value:
+      from: request
+      type: u16le
+      offset: 4
