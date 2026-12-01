@@ -155,3 +155,76 @@ checks:
       from: request
       type: hex
       offset: 0
+
+  - id: ctl_b523_r4
+    description: Passive B523 raw request observation
+    match:
+      source: "10"
+      target: "26"
+      pbsb: "b523"
+      request_prefix: "0f05"
+      request_length: 16
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: u8
+      offset: 5
+
+  - id: ctl_b523_r6
+    description: Passive B523 raw request observation
+    match:
+      source: "10"
+      target: "26"
+      pbsb: "b523"
+      request_prefix: "0f05"
+      request_length: 16
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: u8
+      offset: 7
+
+  - id: ctl_b523_rx
+    description: Passive B523 raw request observation
+    match:
+      source: "10"
+      target: "26"
+      pbsb: "b523"
+      request_prefix: "0f05"
+      request_length: 16
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 14
+
+  - id: hmu_b510_request
+    description: Passive B510 raw request observation
+    match:
+      source: "10"
+      target: "08"
+      pbsb: "b510"
+      request_length: 10
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 0
+
+  - id: vwzio_b510_request
+    description: Passive B510 raw request observation
+    match:
+      source: "10"
+      target: "76"
+      pbsb: "b510"
+      request_length: 10
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 0
