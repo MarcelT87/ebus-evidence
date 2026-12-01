@@ -13,6 +13,7 @@ from ebus_evidence import __version__
 from ebus_evidence.context import ContextError, context_metadata_scope, validate_capture_metadata
 from ebus_evidence.profiles.loader import ProfileError, validate_profile_data
 from ebus_evidence.provenance import ProvenanceError, bundle_provenance
+from ebus_evidence.correlation import CORRELATION_KEY, validate_correlation
 from ebus_evidence.state import load_state, profile_fingerprint
 from ebus_evidence.structure import StructureLimitError, validate_structure_limits
 from ebus_evidence.system_identity import (
@@ -134,6 +135,13 @@ def _validate_shared_observation(value: Any) -> dict[str, Any]:
     return normalized
 
 
+def _validate_shared_correlation(state: dict[str, Any]) -> None:
+    try:
+        validate_correlation(state)
+    except ValueError as exc:
+        raise BundleError(str(exc)) from exc
+
+
 def _validate_shared_epoch(
     epoch: Any,
     *,
@@ -179,6 +187,7 @@ def _validate_shared_epoch(
         raise BundleError(f"{label} total_events must be a non-negative integer")
 
     _validate_shared_observation(epoch.get("observation"))
+    _validate_shared_correlation(epoch)
     if not isinstance(epoch.get("checks"), dict):
         raise BundleError(f"{label} checks must be a mapping")
     return version
@@ -217,6 +226,7 @@ def shared_state(state: dict[str, Any]) -> dict[str, Any]:
         "updated_at": state.get("updated_at"),
         "total_events": int(state.get("total_events", 0)),
         "observation": deepcopy(state.get("observation")),
+        **({CORRELATION_KEY: deepcopy(state[CORRELATION_KEY])} if CORRELATION_KEY in state else {}),
         "epochs": deepcopy(state.get("epochs", [])),
         "continuity_reset_count": len(
             state.get("continuity", {}).get("resets", [])
@@ -682,6 +692,7 @@ def verify_bundle(path: str | Path) -> dict[str, Any]:
             if observation is not None:
                 _validate_shared_observation(observation)
 
+            _validate_shared_correlation(state)
             expected_checks = {check["id"] for check in profile["checks"]}
             if set(state["checks"]) != expected_checks:
                 raise BundleError("shared state check IDs do not match profile")
