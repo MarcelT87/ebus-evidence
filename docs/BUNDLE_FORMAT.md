@@ -604,8 +604,8 @@ The stricter submission policy currently requires:
 - explicit absolute-timestamp disclosure;
 - deterministic exporter layout;
 - at least some observed evidence;
-- an embedded profile that exactly matches the currently bundled trusted
-  profile name/version/content.
+- an embedded profile that exactly matches a bundled trusted profile
+  name/version/content (including the preserved v2 profile).
 
 The policy performs its tighter archive preflight before the full bundle
 verification so obviously oversized or raw-context submissions can be rejected
@@ -688,3 +688,32 @@ Related documentation:
 - [Review public submissions](MAINTAINER_SUBMISSIONS.md)
 - [System identity](SYSTEM_IDENTITY.md)
 - [Project boundaries](PROJECT_BOUNDARIES.md)
+
+
+## HW5103 profile v3 extensions
+
+V3 retains the original four checks and adds passive raw B512, B523, B510
+and B516 observations. Match lengths are expressed in payload bytes, not hex
+characters. B516 uses `response_summary_bytes: 6`: both the decoded value
+and response-variant key contain only the header, not the changing counter
+body. The summary is not a complete response. This option cannot be combined
+with context capture for that check. Other checks retain their original response
+behavior.
+
+V3 shared state may additionally contain `selector_actor_prior_25s`, a mapping
+of four non-negative integer counts: `matched`, `different`, `missing`, and
+`unsupported`. This is a descriptive comparison of the B512 /030f selector
+against the strictly preceding eligible passive B523 /0f05 sample within 25
+seconds. It is not stable two-sided bracketing or a physical actuator label.
+The sum may not exceed the passive-frame count. No pairing timestamps or actor
+references are exported. Counts are persisted with the current observation
+epoch; transient references are discarded on restart, parse failure, file
+boundaries and mixed rotation batches. This deliberately sacrifices coverage
+where continuity is uncertain. An absent aggregate means unavailable, not zero.
+Static analyze reports operate on the supplied parsed frame stream; unlike the
+collector/import path, they cannot infer omitted parser errors or file gaps.
+
+The raw request distributions and remaining response distributions are not
+bounded by the B516 header policy. Public upload size limits still apply;
+long-duration cardinality and independent installation validation remain
+release gates. No new archive member is required.
