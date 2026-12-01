@@ -14,6 +14,7 @@ from ebus_evidence.context import ContextError, context_metadata_scope, validate
 from ebus_evidence.profiles.loader import ProfileError, validate_profile_data
 from ebus_evidence.provenance import ProvenanceError, bundle_provenance
 from ebus_evidence.correlation import CORRELATION_KEY, validate_correlation
+from ebus_evidence.variants import validate_variants
 from ebus_evidence.state import load_state, profile_fingerprint
 from ebus_evidence.structure import StructureLimitError, validate_structure_limits
 from ebus_evidence.system_identity import (
@@ -138,6 +139,7 @@ def _validate_shared_observation(value: Any) -> dict[str, Any]:
 def _validate_shared_correlation(state: dict[str, Any]) -> None:
     try:
         validate_correlation(state)
+        validate_variants(state)
     except ValueError as exc:
         raise BundleError(str(exc)) from exc
 
