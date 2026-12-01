@@ -37,3 +37,13 @@ def frame_matches(frame: Frame, rule: dict[str, Any]) -> bool:
                 return False
 
     return True
+
+
+def summarized_response(frame: Frame, check: dict[str, Any]) -> str | None:
+    """Return only the configured response prefix for aggregate evidence."""
+    count = check.get("response_summary_bytes")
+    if frame.response is None or count is None:
+        return frame.response
+    if type(count) is not int or count < 1:
+        raise ValueError("response_summary_bytes must be a positive integer")
+    return frame.response[:2 * count]
