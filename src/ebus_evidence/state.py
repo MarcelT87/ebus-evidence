@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ebus_evidence.correlation import CORRELATION_KEY, OUTCOMES, correlation_enabled, validate_correlation
+from ebus_evidence.variants import VARIANT_LIMIT, bounded_profile, validate_variants
 from ebus_evidence.structure import StructureLimitError, validate_structure_limits
 
 
@@ -114,7 +115,7 @@ def new_state(profile: dict[str, Any]) -> dict[str, Any]:
             "resets": [],
         },
         "checks": {
-            check["id"]: _new_check(check)
+            check["id"]: {**_new_check(check), **({"variant_overflow": {"responses": 0, "values": 0}} if bounded_profile(profile) else {})}
             for check in profile["checks"]
         },
     }
@@ -204,6 +205,7 @@ def _validate_epochs(
             raise StateError(f"{label} total_events must be a non-negative integer")
         _validate_observation(epoch.get("observation"), label=f"{label} observation")
         _validate_correlation(epoch)
+        _validate_variants(epoch)
         if not isinstance(epoch.get("checks"), dict):
             raise StateError(f"{label} checks must be a mapping")
 
@@ -211,6 +213,13 @@ def _validate_epochs(
 def _validate_correlation(state: dict[str, Any]) -> None:
     try:
         validate_correlation(state)
+    except ValueError as exc:
+        raise StateError(str(exc)) from exc
+
+
+def _validate_variants(state: dict[str, Any]) -> None:
+    try:
+        validate_variants(state)
     except ValueError as exc:
         raise StateError(str(exc)) from exc
 
@@ -244,6 +253,7 @@ def _validate_state_shape(state: dict[str, Any]) -> None:
 
     _validate_observation(state.get("observation"), label="state observation")
     _validate_correlation(state)
+    _validate_variants(state)
     _validate_epochs(
         state.get("epochs"),
         profile_name=state["profile"],
@@ -466,16 +476,15 @@ def update_state(state: dict[str, Any], event: dict[str, Any]) -> None:
 
     response = event.get("response") or "<none>"
     responses = check["responses"]
-    item = responses.setdefault(
-        response,
-        {
-            "count": 0,
-            "first_seen": timestamp,
-            "last_seen": timestamp,
-        },
-    )
-    item["count"] += 1
-    item["last_seen"] = timestamp
+    overflow = check.get("variant_overflow")
+    if overflow is not None and response not in responses and len(responses) >= VARIANT_LIMIT:
+        overflow["responses"] += 1
+    else:
+        item = responses.setdefault(
+            response, {"count": 0, "first_seen": timestamp, "last_seen": timestamp},
+        )
+        item["count"] += 1
+        item["last_seen"] = timestamp
 
     status = str(event.get("value_status", "not_configured"))
     value_status = check["value_status"]
@@ -484,17 +493,15 @@ def update_state(state: dict[str, Any], event: dict[str, Any]) -> None:
     if status == "decoded":
         value_key = json.dumps(event.get("value"), sort_keys=True, separators=(",", ":"))
         values = check["values"]
-        value_item = values.setdefault(
-            value_key,
-            {
-                "value": event.get("value"),
-                "count": 0,
-                "first_seen": timestamp,
-                "last_seen": timestamp,
-            },
-        )
-        value_item["count"] += 1
-        value_item["last_seen"] = timestamp
+        if overflow is not None and value_key not in values and len(values) >= VARIANT_LIMIT:
+            overflow["values"] += 1
+        else:
+            value_item = values.setdefault(
+                value_key,
+                {"value": event.get("value"), "count": 0, "first_seen": timestamp, "last_seen": timestamp},
+            )
+            value_item["count"] += 1
+            value_item["last_seen"] = timestamp
 
     state["total_events"] += 1
     state["updated_at"] = _utc_now()
