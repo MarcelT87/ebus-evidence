@@ -91,3 +91,42 @@ def test_v2_trust_and_no_correlation(tmp_path):
     assert ("hw5103-open-evidence", 2) in _trusted_profiles().values()
     assert CORRELATION_KEY not in EvidenceStateStore.open(tmp_path / "state.json", profile).state
     assert CORRELATION_KEY not in analyze_frames([], profile)
+
+
+def test_long_run_bounded_variants_and_bundle_roundtrip(tmp_path):
+    import json
+    import zipfile
+    from ebus_evidence.bundle import create_bundle, verify_bundle
+    from ebus_evidence.submission import verify_submission_bundle
+    from ebus_evidence.variants import VARIANT_LIMIT, validate_variants
+
+    profile = load_profile("hw5103-open-evidence")
+    path = tmp_path / "state.json"
+    store = EvidenceStateStore.open(path, profile)
+    observer = SelectorActorObserver()
+    for i in range(VARIANT_LIMIT + 2000):
+        payload = "06130012" + i.to_bytes(2, "little").hex() + "00"
+        f = Frame("2026-01-01T00:00:00", "<", False, "03", "76", "b512",
+                  payload, "0200ff")
+        store.observe_frame({"raw": f.timestamp}, initiated_by_ebusd=False, save=False)
+        store.observe_correlation(observer, f)
+        for event in frame_events(f, profile):
+            store.add(event, save=False)
+    check = store.state["checks"]["vwzio_b512_0613_request"]
+    assert len(check["values"]) == VARIANT_LIMIT
+    assert check["variant_overflow"] == {"responses": 0, "values": 2000}
+    assert check["matches"] == VARIANT_LIMIT + 2000
+    store.save()
+    reopened = EvidenceStateStore.open(path, profile)
+    validate_variants(reopened.state)
+    archive = tmp_path / "evidence.zip"
+    create_bundle(archive, profile, state_path=path)
+    assert verify_bundle(archive)["state_included"]
+    assert verify_submission_bundle(archive)["state_included"]
+    with zipfile.ZipFile(archive) as z:
+        exported = json.loads(z.read("evidence/state.json"))
+        assert exported["checks"]["vwzio_b512_0613_request"]["variant_overflow"]["values"] == 2000
+        assert z.getinfo("evidence/state.json").file_size < 4_000_000
+    exported["checks"]["vwzio_b512_0613_request"]["variant_overflow"]["values"] -= 1
+    with pytest.raises(ValueError, match="reconcile"):
+        validate_variants(exported)
