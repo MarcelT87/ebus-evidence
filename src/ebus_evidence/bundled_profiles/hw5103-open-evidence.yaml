@@ -231,6 +231,7 @@ checks:
 
   - id: hmu_b516_statistics
     description: Passive B516 response header observations (excluding changing counter body)
+    response_summary_bytes: 6
     match:
       source: "f1"
       target: "08"
@@ -246,6 +247,7 @@ checks:
 
   - id: vwzio_b516_statistics
     description: Passive B516 response header observations (excluding changing counter body)
+    response_summary_bytes: 6
     match:
       source: "f1"
       target: "76"
