@@ -116,6 +116,11 @@ jobs:
               "vwzio_b512_0613_u16le_4",
               "vwzio_b512_030f_request",
               "ctl_b523_0f05_request",
+              "ctl_b523_r4",
+              "ctl_b523_r6",
+              "ctl_b523_rx",
+              "hmu_b510_request",
+              "vwzio_b510_request",
           }
           PY
 
