@@ -52,12 +52,12 @@ def test_persistence_restart_and_shared_state(tmp_path):
     store = EvidenceStateStore.open(path, profile)
     observer = SelectorActorObserver()
     for f in (frame(0), selector(1)):
-        store.observe_frame({"raw": f.timestamp}, initiated_by_ebusd=False, save=False)
+        store.observe_frame({"raw": f.timestamp, "utc": None, "display": None}, initiated_by_ebusd=False, save=False)
         store.observe_correlation(observer, f)
     store.save()
     store = EvidenceStateStore.open(path, profile)
     f = selector(2)
-    store.observe_frame({"raw": f.timestamp}, initiated_by_ebusd=False, save=False)
+    store.observe_frame({"raw": f.timestamp, "utc": None, "display": None}, initiated_by_ebusd=False, save=False)
     store.observe_correlation(SelectorActorObserver(), f)
     shared = shared_state(store.state)
     assert shared[CORRELATION_KEY] == {"matched": 1, "different": 0, "missing": 1, "unsupported": 0}
@@ -108,7 +108,7 @@ def test_long_run_bounded_variants_and_bundle_roundtrip(tmp_path):
         payload = "06130012" + i.to_bytes(2, "little").hex() + "00"
         f = Frame("2026-01-01T00:00:00", "<", False, "03", "76", "b512",
                   payload, "0200ff")
-        store.observe_frame({"raw": f.timestamp}, initiated_by_ebusd=False, save=False)
+        store.observe_frame({"raw": f.timestamp, "utc": None, "display": None}, initiated_by_ebusd=False, save=False)
         store.observe_correlation(observer, f)
         for event in frame_events(f, profile):
             store.add(event, save=False)
