@@ -16,7 +16,7 @@ def test_load_profile_from_explicit_path():
 def test_load_bundled_profile_by_name():
     profile = load_profile("hw5103-open-evidence")
     assert profile["name"] == "hw5103-open-evidence"
-    assert profile["version"] == 2
+    assert profile["version"] == 3
 
 
 def test_repository_profile_matches_bundled_profile():
