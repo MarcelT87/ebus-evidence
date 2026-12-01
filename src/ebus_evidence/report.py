@@ -6,7 +6,7 @@ from typing import Any, Iterable
 
 from ebus_evidence.correlation import SelectorActorObserver
 from ebus_evidence.decoders import DecodeError, decode_value
-from ebus_evidence.matching import frame_matches
+from ebus_evidence.matching import frame_matches, summarized_response
 from ebus_evidence.models import Frame
 from ebus_evidence.timeutil import normalize_timestamp
 
@@ -71,7 +71,7 @@ def analyze_frames(
             state["first"] = state["first"] or frame.timestamp
             state["last"] = frame.timestamp
 
-            response_key = frame.response or "<none>"
+            response_key = summarized_response(frame, check) or "<none>"
             state["response_variants"][response_key] += 1
             state["response_first"].setdefault(response_key, frame.timestamp)
             state["response_last"][response_key] = frame.timestamp
