@@ -196,6 +196,21 @@ the contribution small and excludes raw context by default.
 See **[Submit evidence](docs/SUBMIT_EVIDENCE.md)** for the exact sharing and
 privacy workflow.
 
+## Profile v3
+
+The default profile now includes 18 passive checks covering selected raw
+B509, B51A, B512, B523, B510 and B516 observations. The normal workflow is
+unchanged. Existing v2 evidence remains readable and can be exported;
+collection with the new profile starts a new observation epoch without
+replaying earlier traffic. The bundled name `hw5103-open-evidence-v2`
+is available for existing v2 workflows.
+
+V3 retains bounded raw-value and response distributions and reports omitted
+events when a distribution reaches capacity. Selected nearby observations
+are paired as raw bytes, without assigning physical or semantic meaning.
+The ZIP still contains protocol observations and absolute timestamps;
+review it before public sharing. See [bundle format](docs/BUNDLE_FORMAT.md).
+
 ## Optional system identity
 
 For cross-installation hardware/firmware comparison, an existing
