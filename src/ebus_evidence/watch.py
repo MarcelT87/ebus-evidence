@@ -18,7 +18,7 @@ from ebus_evidence.input.raw_file import (
     RawRecordSplitter,
     parse_record,
 )
-from ebus_evidence.matching import frame_matches
+from ebus_evidence.matching import frame_matches, summarized_response
 from ebus_evidence.models import Frame
 from ebus_evidence.state import EvidenceStateStore
 from ebus_evidence.timeutil import normalize_timestamp
@@ -293,7 +293,7 @@ def frame_events(
             "target": frame.target,
             "pbsb": frame.pbsb,
             "request": frame.request,
-            "response": frame.response,
+            "response": summarized_response(frame, check),
             "initiated_by_ebusd": frame.initiated_by_ebusd,
             "value_status": "not_configured",
             "value": None,
