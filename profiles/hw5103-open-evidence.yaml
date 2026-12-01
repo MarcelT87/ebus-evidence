@@ -228,3 +228,33 @@ checks:
       from: request
       type: hex
       offset: 0
+
+  - id: hmu_b516_statistics
+    description: Passive B516 response header observations (excluding changing counter body)
+    match:
+      source: "f1"
+      target: "08"
+      pbsb: "b516"
+      response_prefix: "0b0000"
+      response_length: 12
+      initiated_by_ebusd: false
+    value:
+      from: response
+      type: hex
+      offset: 0
+      length: 6
+
+  - id: vwzio_b516_statistics
+    description: Passive B516 response header observations (excluding changing counter body)
+    match:
+      source: "f1"
+      target: "76"
+      pbsb: "b516"
+      response_prefix: "0b0000"
+      response_length: 12
+      initiated_by_ebusd: false
+    value:
+      from: response
+      type: hex
+      offset: 0
+      length: 6
