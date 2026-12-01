@@ -604,8 +604,8 @@ The stricter submission policy currently requires:
 - explicit absolute-timestamp disclosure;
 - deterministic exporter layout;
 - at least some observed evidence;
-- an embedded profile that exactly matches the currently bundled trusted
-  profile name/version/content.
+- an embedded profile that exactly matches a bundled trusted profile
+  name/version/content (including the preserved v2 profile).
 
 The policy performs its tighter archive preflight before the full bundle
 verification so obviously oversized or raw-context submissions can be rejected
@@ -688,3 +688,45 @@ Related documentation:
 - [Review public submissions](MAINTAINER_SUBMISSIONS.md)
 - [System identity](SYSTEM_IDENTITY.md)
 - [Project boundaries](PROJECT_BOUNDARIES.md)
+
+
+## HW5103 profile v3 extensions
+
+V3 retains the original four checks and adds passive raw B512, B523, B510
+and B516 observations. Match lengths are expressed in payload bytes, not hex
+characters. B516 uses `response_summary_bytes: 6`: both the decoded value
+and response-variant key contain only the header, not the changing counter
+body. The summary is not a complete response. This option cannot be combined
+with context capture for that check. Other checks retain their original response
+behavior.
+
+V3 shared state may additionally contain `selector_actor_prior_25s`, a mapping
+with `pairs` (up to 1024 eight-character lowercase hex keys with positive
+event counts) and non-negative integer counters `missing`, `unsupported`
+and `overflow`. Each key concatenates B523 request bytes at zero-based
+offsets 5 and 7 with B512 /030f request bytes at offsets 2 and 3. Pairing
+uses the strictly preceding eligible passive B523 /0f05 sample within 25
+seconds. No expected mapping or semantic inference is performed. The sum of
+pair counts and other counters may not exceed passive frames. No pairing
+timestamps or transient references are exported. Counts are persisted with
+the current observation epoch; references are discarded on restart, parse
+failure, file boundaries and mixed rotation batches. This deliberately
+sacrifices coverage where continuity is uncertain. An absent aggregate means
+unavailable, not zero.
+Static analyze reports operate on the supplied parsed frame stream; unlike the
+collector/import path, they cannot infer omitted parser errors or file gaps.
+
+All v3 checks retain at most 1024 distinct keys separately in each response
+and decoded-value distribution. Existing retained keys continue accumulating
+counts; unseen keys after capacity increment the corresponding
+`variant_overflow.responses` or `variant_overflow.values` event counter.
+These are omitted event counts, not counts of distinct unseen keys. Counts
+of retained responses plus response overflow must equal matches; retained
+decoded values plus value overflow must equal decoded events. The first
+observed keys are retained, not a statistically representative sample.
+Consumers must treat nonzero relevant overflow as incomplete coverage and
+must not infer identical or disjoint complete observed sets from it.
+V2 remains unchanged. Static analyze reports retain at most 1024 response
+keys for v3 and continue to use their separate 256 distinct-value display
+limit. Public upload size limits, context limits and real long-duration
+validation still apply. No new archive member is required.

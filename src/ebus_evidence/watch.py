@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, BinaryIO
 
+from ebus_evidence.correlation import SelectorActorObserver
 from ebus_evidence.context import ContextCaptureManager
 from ebus_evidence.decoders import DecodeError, decode_value
 from ebus_evidence.input.raw_file import (
@@ -18,7 +19,7 @@ from ebus_evidence.input.raw_file import (
     RawRecordSplitter,
     parse_record,
 )
-from ebus_evidence.matching import frame_matches
+from ebus_evidence.matching import frame_matches, summarized_response
 from ebus_evidence.models import Frame
 from ebus_evidence.state import EvidenceStateStore
 from ebus_evidence.timeutil import normalize_timestamp
@@ -293,7 +294,7 @@ def frame_events(
             "target": frame.target,
             "pbsb": frame.pbsb,
             "request": frame.request,
-            "response": frame.response,
+            "response": summarized_response(frame, check),
             "initiated_by_ebusd": frame.initiated_by_ebusd,
             "value_status": "not_configured",
             "value": None,
@@ -362,6 +363,7 @@ def run_watch(
     if state_flush_interval <= 0:
         raise ValueError("state_flush_interval must be greater than zero")
 
+    observer = SelectorActorObserver()
     stats = WatchStats(resume_mode=follower.resume_mode)
     context_manager = (
         ContextCaptureManager(context_dir, profile)
@@ -407,6 +409,7 @@ def run_watch(
                 initiated_by_ebusd=frame.initiated_by_ebusd,
                 save=False,
             )
+            state_store.observe_correlation(observer, frame)
             state_dirty = True
 
     def add_event(event: dict[str, Any]) -> None:
@@ -427,6 +430,7 @@ def run_watch(
 
     def classify_non_frame(record: bytes, exc: RawNonFrame) -> None:
         nonlocal state_dirty
+        observer.reset()
         stats.non_frame_records += 1
         if state_store is not None:
             state_store.observe_non_frame(save=False)
@@ -438,6 +442,7 @@ def run_watch(
 
     def classify_skip(record: bytes, exc: RawParseError) -> None:
         nonlocal state_dirty
+        observer.reset()
         reason = str(exc)
         stats.skipped_records += 1
         if state_store is not None:
@@ -448,8 +453,10 @@ def run_watch(
         if len(samples) < 3:
             samples.append(_bounded_sample(record))
 
-    def consume(records: list[bytes]) -> None:
+    def consume(records: list[bytes], *, isolated: bool = False) -> None:
         for record in records:
+            if isolated:
+                observer.reset()
             if context_manager is not None:
                 context_manager.observe(record)
             try:
@@ -473,8 +480,13 @@ def run_watch(
 
     try:
         while seconds is None or time.monotonic() - started < seconds:
+            rotations_before = follower.rotations
             records = follower.poll()
-            consume(records)
+            rotated = follower.rotations != rotations_before
+            # A poll may contain records from both files; do not pair across it.
+            consume(records, isolated=rotated)
+            if rotated:
+                observer.reset()
             stage_checkpoint(follower.checkpoint())
             flush_state()
             time.sleep(poll_interval)

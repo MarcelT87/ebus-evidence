@@ -16,7 +16,7 @@ def test_load_profile_from_explicit_path():
 def test_load_bundled_profile_by_name():
     profile = load_profile("hw5103-open-evidence")
     assert profile["name"] == "hw5103-open-evidence"
-    assert profile["version"] == 2
+    assert profile["version"] == 3
 
 
 def test_repository_profile_matches_bundled_profile():
@@ -131,3 +131,20 @@ def test_profile_rejects_cyclic_yaml_alias_structure(tmp_path):
 
     with pytest.raises(ProfileError, match="repeated or cyclic container references"):
         load_profile(path)
+
+
+def test_v3_joint_request_decoders():
+    from ebus_evidence.decoders import decode_value
+    from ebus_evidence.models import Frame
+
+    checks = {c["id"]: c for c in load_profile("hw5103-open-evidence")["checks"]}
+    frame = Frame("synthetic", "<", False, "03", "76", "b512", "06130012345606", "0200ff")
+    assert decode_value(frame, checks["vwzio_b512_0613_request"]["value"]) == "06130012345606"
+    assert decode_value(frame, checks["vwzio_b512_0613_u16le_4"]["value"]) == 0x5634
+    assert decode_value(frame, checks["vwzio_b512_0613_byte3"]["value"]) == 0x12
+    for check_id, target, pbsb, request in (
+        ("vwzio_b512_030f_request", "76", "b512", "030f0201"),
+        ("ctl_b523_0f05_request", "26", "b523", "0f05" + "00" * 14),
+    ):
+        frame = Frame("synthetic", "<", False, "10", target, pbsb, request, "0101")
+        assert decode_value(frame, checks[check_id]["value"]) == request

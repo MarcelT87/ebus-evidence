@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ebus_evidence.correlation import SelectorActorObserver
 from ebus_evidence.context import ContextCaptureManager
 from ebus_evidence.input.raw_file import RawNonFrame, RawParseError, parse_record, split_records
 from ebus_evidence.state import EvidenceStateStore
@@ -52,6 +53,7 @@ def import_sources(
     context_manager = ContextCaptureManager(context_dir, profile)
 
     for source in sources:
+        observer = SelectorActorObserver()
         before = _fingerprint(source)
         stats.source_files += 1
 
@@ -60,11 +62,13 @@ def import_sources(
             try:
                 frame = parse_record(record)
             except RawNonFrame as exc:
+                observer.reset()
                 stats.non_frames += 1
                 stats.non_frame_kinds[exc.kind] += 1
                 store.observe_non_frame(save=False)
                 continue
             except RawParseError as exc:
+                observer.reset()
                 stats.skipped += 1
                 stats.skip_reasons[str(exc)] += 1
                 store.observe_skip(save=False)
@@ -80,6 +84,8 @@ def import_sources(
                 initiated_by_ebusd=frame.initiated_by_ebusd,
                 save=False,
             )
+
+            store.observe_correlation(observer, frame)
 
             for event in frame_events(
                 frame,

@@ -8,14 +8,14 @@ from typing import Any
 import yaml
 
 from ebus_evidence.bundle import BundleError, verify_bundle
-from ebus_evidence.profiles.loader import ProfileError, load_profile
+from ebus_evidence.profiles.loader import ProfileError, load_bundled_profile
 
 
 MAX_SUBMISSION_ARCHIVE_BYTES = 25_000_000
 MAX_SUBMISSION_UNCOMPRESSED_BYTES = 64 * 1024 * 1024
 MAX_SUBMISSION_MEMBERS = 1000
 
-_TRUSTED_SUBMISSION_PROFILES = ("hw5103-open-evidence",)
+_TRUSTED_SUBMISSION_PROFILES = ("hw5103-open-evidence", "hw5103-open-evidence-v2")
 _MAX_PROFILE_MEMBER_BYTES = 256 * 1024
 _MAX_SMALL_MEMBER_BYTES = 1024 * 1024
 _MAX_STATE_MEMBER_BYTES = 32 * 1024 * 1024
@@ -38,7 +38,7 @@ def _trusted_profiles() -> dict[str, tuple[str, int]]:
     trusted: dict[str, tuple[str, int]] = {}
     for name in _TRUSTED_SUBMISSION_PROFILES:
         try:
-            profile = load_profile(name)
+            profile = load_bundled_profile(name)
         except ProfileError as exc:
             raise SubmissionError(
                 f"cannot load trusted bundled submission profile {name!r}: {exc}"

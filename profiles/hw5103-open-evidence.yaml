@@ -1,5 +1,5 @@
 name: hw5103-open-evidence
-version: 2
+version: 3
 description: Vaillant-family passive discriminator set for current HW5103/HMU/VWZIO research paths.
 
 checks:
@@ -56,3 +56,207 @@ checks:
       from: request
       type: u8
       offset: 6
+
+  - id: vwzio_b512_0613_byte3
+    description: VWZIO B512 /0613 raw request byte 3 (unscaled)
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: u8
+      offset: 3
+
+  - id: vwzio_b512_0613_byte4
+    description: VWZIO B512 /0613 raw request byte 4
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: u8
+      offset: 4
+
+  - id: vwzio_b512_0613_byte5
+    description: VWZIO B512 /0613 raw request byte 5
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: u8
+      offset: 5
+
+  - id: vwzio_b512_0613_request
+    description: VWZIO B512 /0613 complete observed request variants
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 0
+
+  - id: vwzio_b512_0613_u16le_4
+    description: VWZIO B512 /0613 unscaled little-endian word at offset 4
+    match:
+      source: "03"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: u16le
+      offset: 4
+
+  - id: vwzio_b512_030f_request
+    description: VWZIO B512 /030f complete observed request variants
+    match:
+      source: "10"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "030f"
+      request_length: 4
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 0
+
+  - id: ctl_b523_0f05_request
+    description: B523 /0f05 complete observed request variants
+    match:
+      source: "10"
+      target: "26"
+      pbsb: "b523"
+      request_prefix: "0f05"
+      request_length: 16
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 0
+
+  - id: ctl_b523_r4
+    description: Passive B523 raw request observation
+    match:
+      source: "10"
+      target: "26"
+      pbsb: "b523"
+      request_prefix: "0f05"
+      request_length: 16
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: u8
+      offset: 5
+
+  - id: ctl_b523_r6
+    description: Passive B523 raw request observation
+    match:
+      source: "10"
+      target: "26"
+      pbsb: "b523"
+      request_prefix: "0f05"
+      request_length: 16
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: u8
+      offset: 7
+
+  - id: ctl_b523_rx
+    description: Passive B523 raw request observation
+    match:
+      source: "10"
+      target: "26"
+      pbsb: "b523"
+      request_prefix: "0f05"
+      request_length: 16
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 14
+
+  - id: hmu_b510_request
+    description: Passive B510 raw request observation
+    match:
+      source: "10"
+      target: "08"
+      pbsb: "b510"
+      request_length: 10
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 0
+
+  - id: vwzio_b510_request
+    description: Passive B510 raw request observation
+    match:
+      source: "10"
+      target: "76"
+      pbsb: "b510"
+      request_length: 10
+      response: "0101"
+      initiated_by_ebusd: false
+    value:
+      from: request
+      type: hex
+      offset: 0
+
+  - id: hmu_b516_statistics
+    description: Passive B516 response header observations (excluding changing counter body)
+    response_summary_bytes: 6
+    match:
+      source: "f1"
+      target: "08"
+      pbsb: "b516"
+      response_prefix: "0b0000"
+      response_length: 12
+      initiated_by_ebusd: false
+    value:
+      from: response
+      type: hex
+      offset: 0
+      length: 6
+
+  - id: vwzio_b516_statistics
+    description: Passive B516 response header observations (excluding changing counter body)
+    response_summary_bytes: 6
+    match:
+      source: "f1"
+      target: "76"
+      pbsb: "b516"
+      response_prefix: "0b0000"
+      response_length: 12
+      initiated_by_ebusd: false
+    value:
+      from: response
+      type: hex
+      offset: 0
+      length: 6

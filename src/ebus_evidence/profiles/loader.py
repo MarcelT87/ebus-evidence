@@ -25,16 +25,21 @@ def _read_profile_text(path_or_name: str | Path) -> str:
     if "/" in value or "\\" in value or path.suffix in {".yaml", ".yml"}:
         raise ProfileError(f"cannot read profile: file not found: {value}")
 
-    name = value.removesuffix(".yaml").removesuffix(".yml")
+    return _read_bundled_profile_text(value)
+
+
+def _read_bundled_profile_text(name: str) -> str:
+    if not name or "/" in name or "\\" in name or name in {".", ".."}:
+        raise ProfileError("invalid bundled profile name")
     bundled = resources.files("ebus_evidence").joinpath(
         "bundled_profiles", f"{name}.yaml"
     )
     try:
         if not bundled.is_file():
-            raise ProfileError(f"unknown bundled profile: {value}")
+            raise ProfileError(f"unknown bundled profile: {name}")
         return bundled.read_text(encoding="utf-8")
     except (OSError, UnicodeError) as exc:
-        raise ProfileError(f"cannot read bundled profile {value}: {exc}") from exc
+        raise ProfileError(f"cannot read bundled profile {name}: {exc}") from exc
 
 
 def validate_profile_data(data: Any) -> dict[str, Any]:
@@ -61,6 +66,17 @@ def validate_profile_data(data: Any) -> dict[str, Any]:
         seen.add(check_id)
         if not isinstance(check.get("match"), dict):
             raise ProfileError(f"check {check_id} requires a match mapping")
+        for key in ("request_length", "response_length"):
+            if key in check["match"]:
+                length = check["match"][key]
+                if type(length) is not int or length < 0:
+                    raise ProfileError(f"check {check_id} match {key} must be a non-negative integer")
+        if "response_summary_bytes" in check:
+            count = check["response_summary_bytes"]
+            if type(count) is not int or count < 1:
+                raise ProfileError(f"check {check_id} response_summary_bytes must be a positive integer")
+            if "context" in check:
+                raise ProfileError(f"check {check_id} cannot combine response summaries with context capture")
         value = check.get("value")
         if value is not None and not isinstance(value, dict):
             raise ProfileError(f"check {check_id} value must be a mapping")
@@ -95,9 +111,18 @@ def validate_profile_data(data: Any) -> dict[str, Any]:
     return data
 
 
+def load_bundled_profile(name: str) -> dict[str, Any]:
+    """Load package resources only, never a same-named working-directory file."""
+    return _parse_profile(_read_bundled_profile_text(name))
+
+
 def load_profile(path_or_name: str | Path) -> dict[str, Any]:
+    return _parse_profile(_read_profile_text(path_or_name))
+
+
+def _parse_profile(text: str) -> dict[str, Any]:
     try:
-        data = yaml.safe_load(_read_profile_text(path_or_name))
+        data = yaml.safe_load(text)
     except yaml.YAMLError as exc:
         raise ProfileError(f"cannot parse profile: {exc}") from exc
     except RecursionError as exc:
