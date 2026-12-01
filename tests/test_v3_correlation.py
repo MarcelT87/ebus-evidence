@@ -130,3 +130,13 @@ def test_long_run_bounded_variants_and_bundle_roundtrip(tmp_path):
     exported["checks"]["vwzio_b512_0613_request"]["variant_overflow"]["values"] -= 1
     with pytest.raises(ValueError, match="reconcile"):
         validate_variants(exported)
+
+
+def test_submission_trust_ignores_working_directory_shadow(tmp_path, monkeypatch):
+    from ebus_evidence.submission import _trusted_profiles
+
+    original = _trusted_profiles()
+    monkeypatch.chdir(tmp_path)
+    for name in ("hw5103-open-evidence", "hw5103-open-evidence-v2"):
+        (tmp_path / name).write_text("name: fake\nversion: 9\nchecks:\n  - id: fake\n    match: {}\n")
+    assert _trusted_profiles() == original
