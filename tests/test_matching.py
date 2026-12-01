@@ -19,3 +19,14 @@ def test_exact_and_prefix_matching():
     assert frame_matches(frame(), {"source": "03", "target": "76", "pbsb": "b512"})
     assert frame_matches(frame(), {"request_prefix": "0613"})
     assert not frame_matches(frame(), {"request": "061300"})
+
+
+def test_exact_payload_lengths():
+    assert frame_matches(frame(), {"request_length": 7, "response_length": 3})
+    assert not frame_matches(frame(), {"request_length": 6})
+    assert not frame_matches(frame(), {"response_length": 2})
+    assert not frame_matches(frame(), {"request_length": True})
+    assert not frame_matches(frame(), {"request_length": "7"})
+    assert not frame_matches(frame(), {"request_length": -1})
+    assert frame_matches(frame(), {"response": "0202ff", "request_length": 7})
+    assert not frame_matches(frame(), {"response": "0200ff", "request_length": 7})
