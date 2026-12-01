@@ -75,6 +75,16 @@ The default export does **not** include:
 Absolute observation/evidence timestamps are retained intentionally because
 timing is part of reproducible protocol evidence.
 
+### V3 summaries
+
+V3 additionally includes bounded distributions of selected raw values and
+responses and may contain a bounded histogram of raw byte pairs observed
+within a short preceding time window. It does not infer a device action or
+export the temporary pairing references. Omitted-event counters identify
+incomplete distributions; a valid bundle does not guarantee complete coverage.
+The normal submission process is unchanged. Review the protocol observations
+and timestamps before attaching the ZIP.
+
 ## 3. Get the ZIP onto the device with your browser
 
 `export` prints the absolute local path of the completed ZIP. The path is shown
