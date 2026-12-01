@@ -64,6 +64,8 @@ checks:
       target: "76"
       pbsb: "b512"
       request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
     value:
       from: request
       type: u8
@@ -76,6 +78,8 @@ checks:
       target: "76"
       pbsb: "b512"
       request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
     value:
       from: request
       type: u8
@@ -88,6 +92,8 @@ checks:
       target: "76"
       pbsb: "b512"
       request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
     value:
       from: request
       type: u8
@@ -100,6 +106,8 @@ checks:
       target: "76"
       pbsb: "b512"
       request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
     value:
       from: request
       type: hex
@@ -112,6 +120,8 @@ checks:
       target: "76"
       pbsb: "b512"
       request_prefix: "0613"
+      request_length: 7
+      initiated_by_ebusd: false
     value:
       from: request
       type: u16le
@@ -124,6 +134,8 @@ checks:
       target: "76"
       pbsb: "b512"
       request_prefix: "030f"
+      request_length: 4
+      initiated_by_ebusd: false
     value:
       from: request
       type: hex
@@ -136,6 +148,9 @@ checks:
       target: "26"
       pbsb: "b523"
       request_prefix: "0f05"
+      request_length: 16
+      response: "0101"
+      initiated_by_ebusd: false
     value:
       from: request
       type: hex
