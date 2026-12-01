@@ -116,3 +116,27 @@ checks:
       from: request
       type: u16le
       offset: 4
+
+  - id: vwzio_b512_030f_request
+    description: VWZIO B512 /030f complete observed request variants
+    match:
+      source: "10"
+      target: "76"
+      pbsb: "b512"
+      request_prefix: "030f"
+    value:
+      from: request
+      type: hex
+      offset: 0
+
+  - id: ctl_b523_0f05_request
+    description: B523 /0f05 complete observed request variants
+    match:
+      source: "10"
+      target: "26"
+      pbsb: "b523"
+      request_prefix: "0f05"
+    value:
+      from: request
+      type: hex
+      offset: 0
