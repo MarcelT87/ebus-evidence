@@ -669,6 +669,20 @@ Check:
 
 ---
 
+### Profile v2 to v3
+
+Stop the existing collector cleanly before upgrading. Keep a private backup
+of your local state and context files. The default v3 profile starts a new
+observation epoch on the first writer run, preserving the old checkpoint
+and historical observations. Newly added checks start with no observations;
+this is not a request to collect or probe any additional bus traffic.
+
+Do not alternate profile versions against the same active state. If you
+want to run the archived v2 profile on a separate static log, use a fresh
+working directory or explicit, separate state/context paths and select
+`--profile hw5103-open-evidence-v2` consistently for import, status and export.
+An older runtime is not expected to understand newer v3 state extensions.
+
 ## 14. Current input boundary
 
 Validated/supported input:
