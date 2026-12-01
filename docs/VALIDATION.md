@@ -178,6 +178,50 @@ semantics, and the experimental profile is not part of the rc2 release.
 
 The returned experimental bundle verified as `VALID`, deterministic and
 public-submission `PASS`, with the privacy-minimized system identity included.
+
+## Additional HW5103 community captures (#42)
+
+[Issue #42](https://github.com/MarcelT87/ebus-evidence/issues/42) contains two
+independent submissions from the same contributor, using release candidate
+0.1.0rc2 and the bundled v2 profile. Both original ZIPs passed an independent
+strict check of the public bundle and submission contract. This is not a
+claim that the public CLI was separately executed on both original archives;
+the later submission also includes the contributor's own CLI PASS receipt.
+
+| Observation | October 24 initial capture | December 1 follow-up |
+| --- | ---: | ---: |
+| Accepted frames | 78,540 | 303,424 |
+| Evidence events | 4,420 | 16,657 |
+| Non-frames | 20,553 | 52,764 |
+| Skipped records | 27 | 43 |
+| Privacy-minimized system identity | absent | included |
+
+The follow-up is attached to [this comment](https://github.com/MarcelT87/ebus-evidence/issues/42#issuecomment-7308565824).
+The two archives are separate submissions, not independent installations.
+Their SHA-256 digests are respectively:
+
+```text
+8083122bf91e537233d8d73d64b1444a46079e1336c524b0855928350008854c
+7b9c3e9851be168b1c69e9fec31c623f644b3c04a1313830d20e816d6bd818c0
+```
+
+| V2 check | Initial matches | Follow-up matches | Observed value/response |
+| --- | ---: | ---: | --- |
+| HMU B509 `/a80e` | 252 | 1,002 | `0.0` |
+| HMU B509 `/ba08` | 105 | 379 | `0` |
+| VWZIO B51A `/3538` | 10 | 34 | `0aff020000000000030001` |
+| VWZIO B512 `/0613` | 4,053 | 15,242 | state `0`, response `0200ff` |
+
+The observed sets are consistent with corresponding observations in #22.
+The absence of states 3, 5 and 6 in these windows does not contradict their
+presence in the earlier dataset or establish their physical meanings. The
+follow-up supplies a collector summary with skip reasons, mainly incomplete
+or invalid escape sequences. These are not accepted evidence frames; the
+original capture's 27 skipped records remain unexplained. System identity
+and producer metadata are not authentication of the physical installation.
+No raw log or submitted ZIP is committed. These v2 observations are not an
+independent validation of the expanded v3 profile.
+
 ## Bundle/verifier robustness
 
 Separate from transport parsing, bundle verification is hardened against
