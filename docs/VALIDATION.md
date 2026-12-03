@@ -222,6 +222,63 @@ and producer metadata are not authentication of the physical installation.
 No raw log or submitted ZIP is committed. These v2 observations are not an
 independent validation of the expanded v3 profile.
 
+## Real-world v3 community submissions (#48 and #49)
+
+On December 3, 2026, the original ZIP attachments from
+[#48](https://github.com/MarcelT87/ebus-evidence/issues/48) and
+[#49](https://github.com/MarcelT87/ebus-evidence/issues/49) passed independent
+strict bundle verification, including the public submission policy, exact
+profile bytes, member checksums and deterministic archive layout. Both were
+produced with 0.1.0rc3 and the bundled `hw5103-open-evidence` v3 profile.
+
+| Observation | #48 | #49 |
+| --- | ---: | ---: |
+| Accepted frames | 303,424 | 11,501,541 |
+| Evidence events | 129,760 | 5,754,864 |
+| Non-frames | 52,764 | 372,286 |
+| Skipped records | 43 | 0 |
+| Historical profile epochs | 0 | 0 |
+| System identity | included | absent |
+| Raw context | absent | absent |
+| Strict verification | VALID / PASS | VALID / PASS |
+
+Original archive SHA-256 digests:
+
+```text
+8bbc95c608922261617b77a3aa93dbee747431a690c358d3723938e29402c897
+fbe9de2f3058de58f4216cdd79d8d7aeecd62145f48b6b72a61e2b087d421fbd
+```
+
+Both report runtime SHA-256
+`7cf275cf6a319e8d00e392eaa65c126831ec5851f761e6583208975cbf5b621c`
+and profile SHA-256
+`aa2549e652759d0f72d5a84c81374dd3ad85060eb327706d714ecf667df9631f`.
+#49 reports the exact clean rc3 release commit
+`068d76d0fa1f958da9871e51861e3f3eba027f0b`; #48 reports commit
+`6eab9b0b9ee23bcefb0d3ecc83006ef756892c0b` with a dirty working tree.
+The latter is accepted as a valid bundle, not as independently reviewed
+exact-release producer provenance.
+
+All 18 check entries and aggregate counters reconcile in both bundles.
+The v3 profile's bounded distributions explicitly report overflow: #49
+contains 401,466 response-variant overflow events among 409,482 B512
+`/030f` matches, and 7,307 full-request value overflow events among
+512,358 B512 `/0613` matches. The retained distributions must not be
+treated as exhaustive. #48 has no reported variant overflow.
+
+These are two contributor submissions, not two newly established independent
+installations: #49 reprocesses and extends the installation previously
+submitted in #22, and #48 comes from the contributor of #42 with the same
+accepted-frame count as the December 1 follow-up. Corpus overlap must
+therefore be considered; accepted-frame counts must not be summed as unique
+wire observations. Evidence events can overlap across checks. Non-frame
+counts are not a physical bus error rate.
+
+This verification establishes real-world v3 bundle interchange and aggregate
+accounting for these submissions, not an independent replay of their original
+raw logs, authentication of physical hardware, or validation of register
+semantics. No raw logs or submitted ZIPs are committed.
+
 ## Bundle/verifier robustness
 
 Separate from transport parsing, bundle verification is hardened against
